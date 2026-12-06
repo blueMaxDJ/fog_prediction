@@ -19,6 +19,8 @@ jobs:
   forecast:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -28,6 +30,25 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      - name: Archive the first forecast of the month
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archived=archive/forecast.json
+          month=$(jq -r '.generated_at[:7]' site/forecast.json)
+          if [[ -f "$archived" ]] && [[ $(jq -r '.generated_at[:7]' "$archived") == "$month" ]]; then
+            exit 0
+          fi
+          mkdir -p archive
+          cp site/forecast.json "$archived"
+          git add "$archived"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Archive the $month fog forecast"
+          gh auth setup-git
+          git push origin HEAD:main
 
   deploy:
     needs: forecast

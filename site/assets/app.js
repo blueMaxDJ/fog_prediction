@@ -162,9 +162,13 @@ function renderStations() {
   const card = element("article", undefined, "station");
   card.append(element("p", "NDBC 46026", "eyebrow"), element("h3", "Offshore buoy"));
   if (data.buoy) {
+    const water = data.buoy.water_f == null ? "Water temperature unavailable" :
+      `${unit(data.buoy.water_f, "°F")} water`;
+    const windReport = data.buoy.wind_mph == null ? "Wind unavailable" :
+      `Wind ${wind(data.buoy.wind_mph, data.buoy.wind_deg)}`;
     card.append(
-      element("p", `${unit(data.buoy.water_f, "°F")} water`, "value"),
-      element("p", `Wind ${wind(data.buoy.wind_mph, data.buoy.wind_deg)}`, "caption"),
+      element("p", water, "value"),
+      element("p", windReport, "caption"),
       reportTime(data.buoy.observed_at),
     );
   } else {

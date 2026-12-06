@@ -10,6 +10,8 @@ GitHub Actions generates and publishes a weather snapshot at 1:17 AM, 7:17 AM, 1
 
 The site loads the public `forecast.json` snapshot from GitHub Pages. The last successful site stays published during upstream outages that leave too little forecast coverage to deploy. The page marks overdue updates and stops displaying expired hourly forecasts. Individual unavailable feeds are listed on the page.
 
+The first successful run each month records a forecast in `archive/forecast.json`. This keeps the repository active so [GitHub's 60-day inactivity rule](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) does not pause the schedule.
+
 ## Data and method
 
 - [NOAA HRRR, RRFS and GFS via Open-Meteo](https://open-meteo.com/en/docs/gfs-api) and [ECMWF IFS via Open-Meteo](https://open-meteo.com/en/docs/ecmwf-api) provide modeled visibility, humidity, dew point, low cloud, precipitation, wind and fog weather codes when available. The high-resolution HRRR and RRFS models carry more weight. GFS and IFS provide longer-range support.

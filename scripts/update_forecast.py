@@ -192,18 +192,25 @@ def metars(now):
 def buoy(now):
     lines = request(NDBC).splitlines()
     names = lines[0].lstrip("#").split()
+    partial = None
     for line in lines[2:25]:
         fields = dict(zip(names, line.split()))
         observed = datetime(*(int(fields[key]) for key in ("YY", "MM", "DD", "hh", "mm")), tzinfo=timezone.utc)
         water = number(fields.get("WTMP"))
         wind = number(fields.get("WSPD"))
         if now - timedelta(hours=4) <= observed <= now + timedelta(minutes=5) and (water is not None or wind is not None):
-            return {
+            report = {
                 "observed_at": iso(observed),
                 "water_f": round(water * 1.8 + 32) if water is not None else None,
                 "wind_mph": round(wind * 2.23694) if wind is not None else None,
                 "wind_deg": number(fields.get("WDIR")),
             }
+            if water is not None and wind is not None:
+                return report
+            if partial is None:
+                partial = report
+    if partial is not None:
+        return partial
     raise ValueError("No recent buoy readings")
 
 
