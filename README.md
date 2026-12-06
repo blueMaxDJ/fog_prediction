@@ -6,6 +6,8 @@ A static HTML dashboard with up to 48 hours of surface fog risk from San Francis
 
 The map uses Leaflet and USGS topographic maps. A bundled regional overview remains available while detailed tiles load. [USGS The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map)
 
+The [fog forecast technical guide](docs/fog-forecast.md) explains how fog forms, how the dashboard scores an hour, and which feeds contribute to each forecast.
+
 ## Updates
 
 GitHub Actions generates and publishes a weather snapshot at 1:17 AM, 7:17 AM, 1:17 PM and 7:17 PM Pacific time. GitHub may delay scheduled runs. The same workflow runs on pushes to `main` and supports manual runs from the Actions tab. In a fork, enable Actions and set **Settings → Pages → Source** to **GitHub Actions**.
