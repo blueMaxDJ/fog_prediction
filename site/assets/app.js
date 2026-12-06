@@ -83,6 +83,9 @@ function selectHour(index, focus = false) {
   text("selected-time", timeLabel(hour.time));
   text("selected-risk", riskText(hour));
   text("selected-reason", hour.reason);
+  const nwsSummary = $("selected-nws");
+  nwsSummary.hidden = !hour.nws_forecast || hour.reason.startsWith("NWS forecasts ");
+  nwsSummary.textContent = hour.nws_forecast ? `NWS hourly outlook · ${hour.nws_forecast}` : "";
   text("selected-visibility", visibility(hour.visibility_mi));
   text("selected-humidity", unit(hour.humidity, "%"));
   text("selected-temp", unit(hour.temp_f, "°F"));

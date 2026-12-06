@@ -150,7 +150,7 @@ def nws_forecast(hours, now):
     for hour, values in intervals(grid.get("weather", {}).get("values", []), hours):
         conditions = [value for value in values or [] if value.get("weather") in {"fog", "freezing_fog"}]
         if not conditions:
-            if values and re.search(r"\bfog\b", rows.get(hour, {}).get("fog_text", ""), re.I) is None:
+            if values and not rows.get(hour, {}).get("fog_text"):
                 rows.setdefault(hour, {})["fog_text"] = "No fog specified"
             continue
         fog = conditions[0]
