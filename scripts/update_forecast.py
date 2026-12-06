@@ -27,7 +27,7 @@ STATIONS = {"KSFO": "San Francisco", "KOAK": "Oakland", "KSQL": "San Carlos",
 SOURCES = {
     "hrrr": ("NOAA HRRR", "Local forecast model", "https://open-meteo.com/en/docs/gfs-api"),
     "rrfs": ("NOAA RRFS", "Local forecast model", "https://open-meteo.com/en/docs/gfs-api"),
-    "gfs": ("NOAA GFS", "Regional forecast model", "https://open-meteo.com/en/docs/gfs-api"),
+    "gfs": ("NOAA GFS", "Global forecast model", "https://open-meteo.com/en/docs/gfs-api"),
     "ifs": ("ECMWF IFS", "Global forecast model", "https://open-meteo.com/en/docs/ecmwf-api"),
     "nws": ("National Weather Service", "Local hourly and gridded forecast", "https://forecast.weather.gov/MapClick.php?lat=37.7360&lon=-122.4572"),
     "metar": ("NOAA Aviation Weather Center", "Bay Area airport observations", "https://aviationweather.gov/data/metar/"),
