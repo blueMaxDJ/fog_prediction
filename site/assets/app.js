@@ -126,8 +126,10 @@ function renderOutlook() {
 
 function renderAlerts() {
   const alerts = data.alerts.filter((alert) => !alert.ends || Date.parse(alert.ends) > Date.now());
-  if (!alerts.length) return;
   const box = $("alerts");
+  box.replaceChildren();
+  box.hidden = true;
+  if (!alerts.length) return;
   for (const alert of alerts) {
     const label = alert.headline || alert.event;
     box.append(element("p", label));
@@ -193,29 +195,52 @@ function renderSources() {
   }));
 }
 
-function showError(message) {
-  const link = element("a", "Check the NWS forecast");
-  link.href = "https://forecast.weather.gov/MapClick.php?lat=37.7360&lon=-122.4572";
-  $("status").replaceChildren(`${message} `, link, ".");
-  $("status").classList.add("warning");
-}
+const snapshot = fetch("./forecast.json", { cache: "no-cache", signal: AbortSignal.timeout(10000) })
+  .then(response => response.ok ? response.json() : null).catch(() => null);
+let pending;
 
-async function load() {
+async function load(lat, lon, label) {
+  pending?.abort();
+  const request = new AbortController();
+  pending = request;
+  const atDefault = lat === defaultLocation[0] && lon === defaultLocation[1];
+  $("dashboard").hidden = true;
+  $("status").classList.remove("warning");
+  const location = label === "Selected point" ? lat + ", " + lon : label;
+  text("status", "Loading the forecast for " + location + "…");
   try {
-    const response = await fetch("./forecast.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error(`Forecast HTTP ${response.status}`);
-    data = await response.json();
-    const now = Date.now();
-    const age = now - Date.parse(data.generated_at);
-    hours = data.hours.filter((hour) => Date.parse(hour.time) + hourMs > now);
-    if (!hours.length) {
-      showError(`The forecast from ${timeLabel(data.generated_at)} has expired.`);
-      return;
+    const currentHours = forecast => forecast?.hours.filter(hour => Date.parse(hour.time) + hourMs > Date.now()) ?? [];
+    const saved = atDefault ? await snapshot : null;
+    if (request.signal.aborted) return;
+    let forecast = saved;
+    if (!currentHours(saved).length) {
+      const [point, regional] = await Promise.all([pointForecast(lat, lon, request.signal), snapshot]);
+      if (request.signal.aborted) return;
+      forecast = point;
+      forecast.airports = regional?.airports ?? [];
+      forecast.buoy = regional?.buoy;
+      for (const key of ["metar", "buoy"]) {
+        if (regional?.sources?.[key]) forecast.sources[key] = regional.sources[key];
+      }
     }
-    const stale = age > 9 * hourMs;
-    const available = Object.values(data.sources).filter((source) => source.available).length;
-    text("status", `${stale ? "Update overdue · Last published" : "Updated"} ${timeLabel(data.generated_at)} · ${available}/${Object.keys(data.sources).length} feeds available`);
+    hours = currentHours(forecast);
+    if (!hours.length) throw new Error("Forecast has expired");
+    data = forecast;
+    const stale = Date.now() - Date.parse(data.generated_at) > (data.method === "nws" ? 24 : 9) * hourMs;
+    const verb = data.method === "model" ? "Retrieved" : "Updated";
+    const sources = Object.values(data.sources);
+    const feeds = sources.filter(source => source.available).length + "/" + sources.length + " feeds available";
+    text("status", location + " · " + (stale ? "Update overdue · " : "") + verb + " " + timeLabel(data.generated_at) + " · " + feeds);
     $("status").classList.toggle("warning", stale);
+    text("update-method", data.method ? "Point forecast requested for the selected coordinates." :
+      "Scheduled daily at 1:17, 7:17, 13:17 and 19:17 Pacific time.");
+    const methods = {
+      model: "Open-Meteo provides hourly model data for the land grid cell serving this point. The index uses visibility, fog weather codes, moisture, low cloud and wind.",
+      nws: "The model feed is unavailable. This outlook uses the National Weather Service hourly forecast for this point, with higher scores for explicit fog forecasts.",
+    };
+    text("forecast-method", (methods[data.method] ||
+      "The index combines modeled visibility, moisture, low cloud and wind with NWS fog forecasts. Recent fog at San Francisco International or Half Moon Bay can raise the near-term estimate.") +
+      " Scores range from 0 to 100 and have no historical probability calibration.");
     renderSummary();
     renderOutlook();
     renderAlerts();
@@ -223,8 +248,14 @@ async function load() {
     renderSources();
     $("dashboard").hidden = false;
   } catch (error) {
-    console.error(error);
-    showError("The latest fog forecast is unavailable.");
+    if (request.signal.aborted) return;
+    const link = element("a", "Check the NWS forecast");
+    link.href = nwsUrl(lat, lon);
+    const retry = element("button", "Try again", "retry");
+    retry.type = "button";
+    retry.onclick = () => load(lat, lon, label);
+    $("status").replaceChildren("The forecast for " + location + " is unavailable. ", link, " or ", retry, ".");
+    $("status").classList.add("warning");
   }
 }
 
@@ -257,4 +288,4 @@ $("bars").addEventListener("keydown", (event) => {
   selectHour(Math.max(0, Math.min(chartHours.length - 1, next)), true);
 });
 
-load();
+initLocations(load);

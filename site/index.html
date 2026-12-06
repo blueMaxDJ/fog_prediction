@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d30">
-  <meta name="description" content="Hourly surface fog outlook for San Francisco ZIP code 94127, updated four times daily from public weather data.">
-  <title>Fog forecast · San Francisco 94127</title>
+  <meta name="description" content="Choose a location on the San Francisco Peninsula to explore the hourly fog outlook from San Francisco to San Jose.">
+  <title>Peninsula fog forecast · Bay Area Fog</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/leaflet/leaflet.css">
   <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/leaflet/leaflet.js" defer></script>
+  <script src="./assets/locations.js" defer></script>
+  <script src="./assets/point-forecast.js" defer></script>
   <script src="./assets/app.js" defer></script>
 </head>
 <body>
@@ -23,11 +27,24 @@
   </header>
 
   <main class="page">
-    <header class="intro">
-      <p class="eyebrow">SAN FRANCISCO · ZIP 94127</p>
-      <h1>Fog forecast</h1>
-      <p>Hourly surface fog outlook for southwest San Francisco.</p>
-    </header>
+    <section class="location-panel" aria-labelledby="page-title">
+      <div class="location-controls">
+        <p class="eyebrow">SAN FRANCISCO PENINSULA</p>
+        <h1 id="page-title">Fog forecast</h1>
+        <p>Tap the map to see the hourly fog outlook anywhere from San Francisco to San Jose.</p>
+        <form id="location-form">
+          <label for="location-input">Find a forecast</label>
+          <div class="location-entry">
+            <input id="location-input" type="text" list="places" placeholder="City or latitude, longitude" required autocomplete="off">
+            <datalist id="places"></datalist>
+            <button type="submit">Go</button>
+          </div>
+          <p id="location-error" role="status"></p>
+        </form>
+        <p class="pin-caption"><span aria-hidden="true"></span><strong id="place-name">San Francisco · 94127</strong><small id="place-coordinates"></small></p>
+      </div>
+      <div id="map" aria-label="Peninsula forecast location map"></div>
+    </section>
 
     <p id="status" class="status" role="status">Loading the latest forecast…</p>
     <noscript><p>JavaScript is needed to display the forecast. See the <a href="https://forecast.weather.gov/MapClick.php?lat=37.7360&amp;lon=-122.4572">National Weather Service forecast</a>.</p></noscript>
@@ -108,7 +125,7 @@
         <div class="section-heading">
           <div>
             <h2 id="observations-title">Nearby observations</h2>
-            <p>Airport and offshore reports. Conditions vary across the Bay Area.</p>
+            <p>Regional airport and offshore reports. Conditions vary across the Peninsula.</p>
           </div>
         </div>
         <div id="station-grid" class="station-grid"></div>
@@ -118,17 +135,17 @@
         <div class="section-heading">
           <div>
             <h2 id="sources-title">Data &amp; method</h2>
-            <p>Scheduled daily at 1:17, 7:17, 13:17 and 19:17 Pacific time.</p>
+            <p id="update-method"></p>
           </div>
         </div>
-        <p class="method">The fog risk index combines forecast visibility, moisture, low cloud and wind with explicit NWS fog forecasts. Recent fog at San Francisco International or Half Moon Bay can raise the near-term estimate. The index is a rule-based estimate on a 0–100 scale. It has no historical probability calibration.</p>
+        <p class="method" id="forecast-method"></p>
         <ul id="source-list" class="source-list"></ul>
       </section>
     </div>
   </main>
 
   <footer class="page footer">
-    <span>Bay Area Fog · 37.7360° N, 122.4572° W</span>
+    <span>Bay Area Fog · San Francisco Peninsula</span>
     <a href="https://github.com/blueMaxDJ/fog_prediction">View source on GitHub</a>
   </footer>
 </body>

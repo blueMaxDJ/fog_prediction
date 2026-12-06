@@ -1,18 +1,22 @@
 # Bay Area Fog
 
-[View the 94127 fog forecast](https://bluemaxdj.github.io/fog_prediction/)
+[View the Peninsula fog forecast](https://bluemaxdj.github.io/fog_prediction/)
 
-A static HTML dashboard with up to 48 hours of surface fog risk for ZIP 94127 in southwest San Francisco. The forecast is centered at [37.7360° N, 122.4572° W](https://datacommons.org/browser/zip/94127). Local terrain and distance from the coast can change visibility within the ZIP code.
+A static HTML dashboard with up to 48 hours of surface fog risk from San Francisco to San Jose, including the Coastside. Click anywhere inside the outlined coverage area, pick a listed city, or enter decimal coordinates. The URL preserves the selected point. The initial view opens at ZIP 94127 in southwest San Francisco.
+
+The map uses Leaflet and USGS topographic maps. A bundled regional overview remains available while detailed tiles load. [USGS The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map)
 
 ## Updates
 
 GitHub Actions generates and publishes a weather snapshot at 1:17 AM, 7:17 AM, 1:17 PM and 7:17 PM Pacific time. GitHub may delay scheduled runs. The same workflow runs on pushes to `main` and supports manual runs from the Actions tab. In a fork, enable Actions and set **Settings → Pages → Source** to **GitHub Actions**.
 
-The site loads the public `forecast.json` snapshot from GitHub Pages. The last successful site stays published during upstream outages that leave too little forecast coverage to deploy. The page marks overdue updates and stops displaying expired hourly forecasts. Individual unavailable feeds are listed on the page.
+For 94127 the site loads the public `forecast.json` snapshot from GitHub Pages. The last successful site stays published during upstream outages that leave too little forecast coverage to deploy. The page marks overdue updates and stops displaying expired hourly forecasts.
+
+Other locations request an hourly Open-Meteo forecast for the selected coordinates and apply the single-model fog signals to the local land grid cell. If the model feed is unavailable, the page uses the NWS hourly point forecast. This on-demand path also covers 94127 when its snapshot is missing or expired. NWS alerts follow the selected point. Regional airport and buoy observations retain their original station and report times. [Open-Meteo forecast API](https://open-meteo.com/en/docs)
 
 The first successful run each month records a forecast in `archive/forecast.json`. This keeps the repository active so [GitHub's 60-day inactivity rule](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) does not pause the schedule.
 
-## Data and method
+## Scheduled 94127 forecast
 
 - [NOAA HRRR, RRFS and GFS via Open-Meteo](https://open-meteo.com/en/docs/gfs-api) and [ECMWF IFS via Open-Meteo](https://open-meteo.com/en/docs/ecmwf-api) provide modeled visibility, humidity, dew point, low cloud, precipitation, wind and fog weather codes when available. The high-resolution HRRR and RRFS models carry more weight. GFS and IFS provide longer-range support.
 - [NWS hourly and gridded forecasts](https://www.weather.gov/documentation/services-web-api) provide point forecast guidance. Explicit fog forecasts set a floor for the score, with lower values for patchy or isolated fog and higher values for dense fog.
