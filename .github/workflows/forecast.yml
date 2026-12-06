@@ -1,0 +1,45 @@
+name: Refresh and publish fog forecast
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 1,7,13,19 * * *"
+      timezone: America/Los_Angeles
+  workflow_dispatch:
+
+concurrency:
+  group: forecast-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Generate forecast from live data
+        run: python3 scripts/update_forecast.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: forecast
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

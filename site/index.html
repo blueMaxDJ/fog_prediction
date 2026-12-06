@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d30">
+  <meta name="description" content="Hourly surface fog outlook for San Francisco ZIP code 94127, updated four times daily from public weather data.">
+  <title>Fog forecast · San Francisco 94127</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page topbar-inner">
+      <a class="brand" href="./"><span class="fog-mark" aria-hidden="true"><i></i><i></i><i></i></span> Bay Area Fog</a>
+      <nav aria-label="Page sections">
+        <a href="#outlook">Outlook</a>
+        <a href="#observations">Observations</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <header class="intro">
+      <p class="eyebrow">SAN FRANCISCO · ZIP 94127</p>
+      <h1>Fog forecast</h1>
+      <p>Hourly surface fog outlook for southwest San Francisco.</p>
+    </header>
+
+    <p id="status" class="status" role="status">Loading the latest forecast…</p>
+    <noscript><p>JavaScript is needed to display the forecast. See the <a href="https://forecast.weather.gov/MapClick.php?lat=37.7360&amp;lon=-122.4572">National Weather Service forecast</a>.</p></noscript>
+
+    <div id="dashboard" hidden>
+      <aside class="alert" id="alerts" aria-label="National Weather Service fog alerts" hidden></aside>
+
+      <section class="summary" id="summary" aria-labelledby="current-title">
+        <div class="summary-main">
+          <p class="eyebrow" id="current-time">CURRENT HOUR</p>
+          <h2 id="current-title"></h2>
+          <p id="current-reason"></p>
+        </div>
+        <div class="summary-data">
+          <div>
+            <p class="metric-label">Forecast visibility</p>
+            <p class="metric-value" id="current-visibility"></p>
+            <p class="metric-note" id="current-vis-source"></p>
+          </div>
+          <div>
+            <p class="metric-label">Peak over next 24h</p>
+            <p class="metric-value" id="peak-risk"></p>
+            <p class="metric-note" id="peak-time"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card outlook" id="outlook" aria-labelledby="outlook-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="outlook-title">Hourly outlook</h2>
+            <p>Fog risk index by hour · Pacific time</p>
+          </div>
+          <div class="range" role="group" aria-label="Forecast range">
+            <button type="button" data-range="12" aria-pressed="false">12h</button>
+            <button type="button" data-range="24" aria-pressed="true">24h</button>
+            <button type="button" data-range="48" aria-pressed="false">48h</button>
+          </div>
+        </div>
+        <div class="graph">
+          <div class="axis-y" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
+          <div class="plot">
+            <div id="bars" class="bars" role="group" aria-label="Hourly fog risk. Use the arrow keys to explore hours."></div>
+            <div id="axis-x" class="axis-x" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Fog risk scale">
+          <span><i class="low"></i>Low 0–34</span>
+          <span><i class="moderate"></i>Moderate 35–69</span>
+          <span><i class="high"></i>High 70–100</span>
+        </div>
+        <div class="selected" aria-live="polite">
+          <div class="selected-copy">
+            <p class="eyebrow" id="selected-time"></p>
+            <h3 id="selected-risk"></h3>
+            <p id="selected-reason"></p>
+          </div>
+          <dl class="readings">
+            <div><dt>Visibility</dt><dd id="selected-visibility"></dd></div>
+            <div><dt>Humidity</dt><dd id="selected-humidity"></dd></div>
+            <div><dt>Temperature</dt><dd id="selected-temp"></dd></div>
+            <div><dt>Wind</dt><dd id="selected-wind"></dd></div>
+          </dl>
+        </div>
+        <details class="hourly-details">
+          <summary>View hourly table</summary>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Pacific time</th><th scope="col">Fog risk</th><th scope="col">Visibility</th><th scope="col">Humidity</th><th scope="col">Air / dew point</th><th scope="col">Low cloud</th></tr></thead>
+              <tbody id="hours"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card observations" id="observations" aria-labelledby="observations-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="observations-title">Nearby observations</h2>
+            <p>Airport and offshore reports. Conditions vary across the Bay Area.</p>
+          </div>
+        </div>
+        <div id="station-grid" class="station-grid"></div>
+      </section>
+
+      <section class="card sources" id="sources" aria-labelledby="sources-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="sources-title">Data &amp; method</h2>
+            <p>Scheduled daily at 1:17, 7:17, 13:17 and 19:17 Pacific time.</p>
+          </div>
+        </div>
+        <p class="method">The fog risk index combines forecast visibility, moisture, low cloud and wind with explicit NWS fog forecasts. Recent fog at San Francisco International or Half Moon Bay can raise the near-term estimate. The index is a rule-based estimate on a 0–100 scale. It has no historical probability calibration.</p>
+        <ul id="source-list" class="source-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page footer">
+    <span>Bay Area Fog · 37.7360° N, 122.4572° W</span>
+    <a href="https://github.com/blueMaxDJ/fog_prediction">View source on GitHub</a>
+  </footer>
+</body>
+</html>
