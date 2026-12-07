@@ -1,6 +1,6 @@
 # Peninsula Fog Forecast Technical Guide
 
-Bay Area Fog shows up to 48 hours of surface fog risk for a selected location between San Francisco and San Jose, including the Coastside. It reads public weather forecasts and applies rules that give the most weight to evidence of poor surface visibility. The result is a **0–100 fog risk index**. An 88 means strong fog signals under these rules. The scores have yet to be calibrated against historical fog observations.
+Bay Area Fog shows up to 48 hours of surface fog forecasts for a selected location between San Francisco and San Jose, including the Coastside. It reads public weather forecasts and applies rules that give the most weight to evidence of poor surface visibility. The result is a **0–100 fog index**. An 88 means strong fog signals under these rules. The scores have yet to be calibrated against historical fog observations.
 
 ## How fog forms
 
@@ -26,7 +26,7 @@ flowchart TD
     B -->|No| D["Request Open-Meteo hourly forecast for selected coordinates"]
     D -->|Available| E["Apply fog rules to each hour"]
     D -->|Unavailable| F["Request NWS hourly forecast and score its descriptions"]
-    C --> G["Show hourly risk, visibility and nearby observations"]
+    C --> G["Show hourly fog scores, visibility and nearby observations"]
     E --> G
     F --> G
     F -->|Unavailable| H["Show retry and official NWS forecast link"]
@@ -74,6 +74,6 @@ For example, if the four model scores are 88, 43, 14, and 14 respectively, their
 
 - **Scheduled snapshot.** GitHub Actions generates and publishes `forecast.json` at 1:17 AM, 7:17 AM, 1:17 PM, and 7:17 PM Pacific time. The generator requires at least 24 scored hours and at least one scored hour in the first three slots. If coverage falls below that threshold, deployment stops and the previously published snapshot remains available. [GitHub Actions workflow](../.github/workflows/forecast.yml)
 - **Forecast age.** The browser labels a scheduled snapshot overdue after nine hours, excludes expired hours, and uses the on-demand path when the snapshot has no unexpired hours. For on-demand Open-Meteo data, the displayed retrieval time is when the page fetched the results. NWS fallback data carries the NWS update time. [Dashboard loading code](../site/assets/app.js)
-- **Missing feeds.** The sources panel shows which feeds were available. If both on-demand forecast providers fail, the dashboard offers a retry and links to the official NWS point forecast. The fallback can provide a risk score when a numeric visibility estimate is unavailable. [Point forecast implementation](../site/assets/point-forecast.js)
+- **Missing feeds.** The sources panel shows which feeds were available. If both on-demand forecast providers fail, the dashboard offers a retry and links to the official NWS point forecast. The fallback can provide a fog score when a numeric visibility estimate is unavailable. [Point forecast implementation](../site/assets/point-forecast.js)
 
 Read the **score** as a summary of the evidence for surface fog and the **visibility field** as a model estimate for the selected hour. The airport reports are observations at their own locations and timestamps. Near a coastline or ridge, the actual fog boundary can fall anywhere within the area represented by a forecast grid cell.

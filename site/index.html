@@ -49,6 +49,17 @@
     <p id="status" class="status" role="status">Loading the latest forecast…</p>
     <noscript><p>JavaScript is needed to display the forecast. See the <a href="https://forecast.weather.gov/MapClick.php?lat=37.7360&amp;lon=-122.4572">National Weather Service forecast</a>.</p></noscript>
 
+    <figure id="sutro" class="sutro" hidden>
+      <img id="sutro-image" width="1440" height="810" alt="">
+      <figcaption>
+        <p class="eyebrow">SAN FRANCISCO · 94127</p>
+        <h2>Sutro Tower</h2>
+        <p id="sutro-hour"></p>
+        <p class="sutro-note">AI-generated forecast illustration</p>
+        <a id="sutro-outlook" href="#outlook" hidden>Explore the hourly outlook</a>
+      </figcaption>
+    </figure>
+
     <div id="dashboard" hidden>
       <aside class="alert" id="alerts" aria-label="National Weather Service fog alerts" hidden></aside>
 
@@ -76,7 +87,7 @@
         <div class="section-heading">
           <div>
             <h2 id="outlook-title">Hourly outlook</h2>
-            <p>Fog risk index by hour · Pacific time</p>
+            <p>Fog index by hour · Pacific time</p>
           </div>
           <div class="range" role="group" aria-label="Forecast range">
             <button type="button" data-range="12" aria-pressed="false">12h</button>
@@ -87,11 +98,11 @@
         <div class="graph">
           <div class="axis-y" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
           <div class="plot">
-            <div id="bars" class="bars" role="group" aria-label="Hourly fog risk. Use the arrow keys to explore hours."></div>
+            <div id="bars" class="bars" role="group" aria-label="Hourly fog index. Use the arrow keys to explore hours."></div>
             <div id="axis-x" class="axis-x" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="legend" aria-label="Fog risk scale">
+        <div class="legend" aria-label="Fog index scale">
           <span><i class="low"></i>Low 0–34</span>
           <span><i class="moderate"></i>Moderate 35–69</span>
           <span><i class="high"></i>High 70–100</span>
@@ -114,7 +125,7 @@
           <summary>View hourly table</summary>
           <div class="table-scroll">
             <table>
-              <thead><tr><th scope="col">Pacific time</th><th scope="col">Fog risk</th><th scope="col">Visibility</th><th scope="col">Humidity</th><th scope="col">Air / dew point</th><th scope="col">Low cloud</th></tr></thead>
+              <thead><tr><th scope="col">Pacific time</th><th scope="col">Fog index</th><th scope="col">Visibility</th><th scope="col">Humidity</th><th scope="col">Air / dew point</th><th scope="col">Low cloud</th></tr></thead>
               <tbody id="hours"></tbody>
             </table>
           </div>

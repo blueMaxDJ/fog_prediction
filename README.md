@@ -2,7 +2,7 @@
 
 [View the Peninsula fog forecast](https://bluemaxdj.github.io/fog_prediction/)
 
-A static HTML dashboard with up to 48 hours of surface fog risk from San Francisco to San Jose, including the Coastside. Click anywhere inside the outlined coverage area, pick a listed city, or enter decimal coordinates. The URL preserves the selected point. The initial view opens at ZIP 94127 in southwest San Francisco.
+A static HTML dashboard with up to 48 hours of surface fog forecasts from San Francisco to San Jose, including the Coastside. Click anywhere inside the outlined coverage area, pick a listed city, or enter decimal coordinates. The URL preserves the selected point. The initial view opens at ZIP 94127 in southwest San Francisco.
 
 The map uses Leaflet and USGS topographic maps. A bundled regional overview remains available while detailed tiles load. [USGS The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map)
 
@@ -25,7 +25,7 @@ The first successful run each month records a forecast in `archive/forecast.json
 - [NOAA Aviation Weather Center METAR](https://aviationweather.gov/data/api/) provides observations from San Francisco, Oakland, San Carlos and Half Moon Bay. Recent reported fog at San Francisco International or Half Moon Bay can increase a score that already indicates favorable conditions over the next three hours.
 - [NOAA buoy 46026](https://www.ndbc.noaa.gov/station_page.php?station=46026) supplies offshore wind and water temperature for context. [NWS alerts](https://api.weather.gov/alerts/active?point=37.736,-122.4572) provide official fog notices for the forecast point.
 
-Fog risk is a heuristic index, with low at 0–34, moderate at 35–69 and high at 70–100. The index has no historical probability calibration. Low cloud and near-saturated air can indicate patchy fog, while high risk generally requires reduced modeled surface visibility, a fog weather code, or explicit NWS guidance. Modeled visibility in the dashboard comes from the first available model in HRRR, RRFS, GFS, IFS order.
+The fog index rates fog potential as low at 0–34, moderate at 35–69 and high at 70–100. The index has no historical probability calibration. Low cloud and near-saturated air can indicate patchy fog, while a high score generally requires reduced modeled surface visibility, a fog weather code, or explicit NWS guidance. Modeled visibility in the dashboard comes from the first available model in HRRR, RRFS, GFS, IFS order.
 
 ## Run locally
 

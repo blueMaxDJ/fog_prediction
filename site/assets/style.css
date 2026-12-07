@@ -37,6 +37,17 @@ nav a:hover, .brand:hover { color: #fff; text-decoration: underline; }
 .eyebrow { font-size: .79rem; letter-spacing: .14em; font-weight: 750; color: var(--blue); }
 .status { color: var(--muted); font-size: .875rem; margin: 0 0 1.25rem; }
 .status.warning { color: #875019; }
+.sutro {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(225px, 1fr);
+  margin: 0 0 1.2rem; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff;
+}
+.sutro img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.sutro figcaption { align-self: center; padding: clamp(1.15rem, 3vw, 2.2rem); }
+.sutro h2 { font-size: clamp(1.8rem, 3.5vw, 2.75rem); margin: .15em 0 .3em; }
+.sutro-note, .sutro a { font-size: .85rem; }
+.sutro-note { color: var(--muted); }
+.sutro a { display: inline-block; margin-top: .65rem; }
 #dashboard { display: grid; gap: 1.2rem; }
 .summary { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; overflow: hidden; padding: clamp(1.4rem, 4vw, 2.5rem); border-radius: 16px; color: #f6faff; background: radial-gradient(ellipse at 92% 112%, #305983 0%, transparent 58%), linear-gradient(115deg, #122337, #1e3755); }
 .summary[data-risk="high"] { background: radial-gradient(ellipse at 95% 130%, #653b60 0%, transparent 68%), #1c263e; }
@@ -97,6 +108,7 @@ thead { position: sticky; top: 0; background: #edf3f9; }
 
 @media (max-width: 720px) {
   .page { width: calc(100% - 1.75rem); }
+  .sutro { grid-template-columns: 1fr; }
   .summary, .selected { grid-template-columns: 1fr; }
   .summary { gap: 1rem; }
   .summary-data { border-left: 0; border-top: 1px solid #536e8a; padding: .8rem 0 0; }

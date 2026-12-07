@@ -11,7 +11,7 @@ const axisTime = new Intl.DateTimeFormat("en-US", {
   timeZone: pacific, hour: "numeric",
 });
 const riskLabels = {
-  low: "Low fog risk", moderate: "Moderate fog risk", high: "High fog risk",
+  low: "Low fog potential", moderate: "Moderate fog potential", high: "High fog potential",
   unavailable: "Forecast unavailable",
 };
 let data;
@@ -72,6 +72,17 @@ function renderSummary() {
   text("peak-time", peak ? `${timeLabel(peak.time)} · ${peak.score}/100` : "");
 }
 
+function renderSutro(hour) {
+  const fog = hour?.risk === "moderate" || hour?.risk === "high";
+  const photo = $("sutro-image");
+  const src = fog ? "./assets/sutro-fog.webp" : "./assets/sutro-clear.webp";
+  if (photo.getAttribute("src") !== src) {
+    photo.src = src;
+    photo.alt = fog ? "Sutro Tower rising above fog at dawn" : "Sutro Tower above San Francisco rooftops at dawn";
+  }
+  text("sutro-hour", hour ? `${timeLabel(hour.time)} · ${riskLabels[hour.risk]}` : "");
+}
+
 function selectHour(index, focus = false) {
   const hour = chartHours[index];
   [...$("bars").children].forEach((bar, position) => {
@@ -90,6 +101,7 @@ function selectHour(index, focus = false) {
   text("selected-humidity", unit(hour.humidity, "%"));
   text("selected-temp", unit(hour.temp_f, "°F"));
   text("selected-wind", wind(hour.wind_mph, hour.wind_deg));
+  if (!$("sutro").hidden) renderSutro(hour);
 }
 
 function renderOutlook() {
@@ -205,6 +217,9 @@ async function load(lat, lon, label) {
   pending = request;
   const atDefault = lat === defaultLocation[0] && lon === defaultLocation[1];
   $("dashboard").hidden = true;
+  $("sutro").hidden = !atDefault;
+  $("sutro-outlook").hidden = true;
+  if (atDefault) renderSutro(null);
   $("status").classList.remove("warning");
   const location = label === "Selected point" ? lat + ", " + lon : label;
   text("status", "Loading the forecast for " + location + "…");
@@ -247,6 +262,7 @@ async function load(lat, lon, label) {
     renderStations();
     renderSources();
     $("dashboard").hidden = false;
+    $("sutro-outlook").hidden = !atDefault;
   } catch (error) {
     if (request.signal.aborted) return;
     const link = element("a", "Check the NWS forecast");
